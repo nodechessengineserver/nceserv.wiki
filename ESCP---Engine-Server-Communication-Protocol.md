@@ -13,5 +13,17 @@ Chess engines should be registered under a unique name, chosen by the user. The 
 <tr><td><b>start</b></td><td>client -> server</td><td>name : string</td><td>Starts the engine under the given unique name.
  Any previously started engine process will be terminated. At any given moment at most one engine can run.</td></tr>
 <tr><td><b>issue</b></td><td>client -> server</td><td>command : string</td><td>Issues a command to the engine by wriring it to its standard input. A new line character will be appended to the command.</td></tr>
-<tr><td><b>thinkingoutput</b></td><td>server -> client</td><td>buffer : string</td><td>A chunk of thinking output read from the standard output of the engine.</td></tr>
+<tr><td><b>thinkingoutput</b></td><td>server -> client</td><td>buffer : string</td><td>A chunk of thinking output read from the standard output of the engine. Care should be taken so that each thinking output line is sent as a separate message.</td></tr>
 </table>
+
+A typical session should look like:
+
+request: ``` { "action" : "sendavailable" } ``` // send available engines
+
+response: ``` { "available" : [ "Stockfish" , "Stockfish_Atomic" ] } ``` // available engines: Stockfish, Stockfish_Atomic
+
+request: ``` { "action" : "start" , "name" : "Stockfish" } ``` // starts Stockfish
+
+request: ``` { "action" : "issue" , "command" : "go infinite" } ``` // instructs Stockfish to start analyzing
+
+response: ``` { "action" : "thinkingoutput" , "buffer" : "info depth 18 currmove d2d4 currmovenumber 4"} ``` // a line of thinking output
